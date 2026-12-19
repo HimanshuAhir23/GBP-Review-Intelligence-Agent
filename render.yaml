@@ -24,6 +24,8 @@ services:
         value: "True"
       - key: CSRF_COOKIE_SECURE
         value: "True"
+      - key: CELERY_TASK_ALWAYS_EAGER
+        value: "True"
       - key: DB_ENGINE
         value: django.db.backends.mysql
       - key: DB_HOST
@@ -36,70 +38,9 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
-      - key: CELERY_BROKER_URL
-        fromService:
-          type: redis
-          name: gbp-review-redis
-          property: connectionString
-      - key: CELERY_RESULT_BACKEND
-        fromService:
-          type: redis
-          name: gbp-review-redis
-          property: connectionString
       - key: AI_PROVIDER
         value: gemini
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
-
-  - type: worker
-    name: gbp-review-worker
-    runtime: python
-    plan: starter
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: celery -A config worker -l info
-    envVars:
-      - key: PYTHON_VERSION
-        value: 3.13.7
-      - key: DJANGO_SECRET_KEY
-        fromService:
-          type: web
-          name: gbp-review-api
-          envVarKey: DJANGO_SECRET_KEY
-      - key: DJANGO_DEBUG
-        value: "False"
-      - key: DB_ENGINE
-        value: django.db.backends.mysql
-      - key: DB_HOST
-        sync: false
-      - key: DB_PORT
-        value: "3306"
-      - key: DB_NAME
-        value: gbp_review_intelligence
-      - key: DB_USER
-        sync: false
-      - key: DB_PASSWORD
-        sync: false
-      - key: CELERY_BROKER_URL
-        fromService:
-          type: redis
-          name: gbp-review-redis
-          property: connectionString
-      - key: CELERY_RESULT_BACKEND
-        fromService:
-          type: redis
-          name: gbp-review-redis
-          property: connectionString
-      - key: AI_PROVIDER
-        value: gemini
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: GEMINI_MODEL
-        value: gemini-3.5-flash-lite
-
-  - type: redis
-    name: gbp-review-redis
-    plan: free
-    ipAllowList: []
