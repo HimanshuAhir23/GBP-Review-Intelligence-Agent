@@ -14,3 +14,5 @@ packaging>=24.0
 pydantic>=2.9
 google-genai>=1.0
 openai>=1.50
+gunicorn>=23.0
+whitenoise>=6.8
